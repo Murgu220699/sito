@@ -1,0 +1,28 @@
+name: Add the CV
+on:
+  push:
+    paths:
+      - .github/workflows/cv.yml
+permissions:
+  contents: write
+jobs:
+  cv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the CV from Google Drive and check it is the right file
+        run: |
+          set -euo pipefail
+          id="1GDv7YGeH6T14Ighofi2vZ3qHEg016rYK"
+          curl -fsSL "https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t" -o cv.pdf
+          echo "downloaded: $(wc -c < cv.pdf) bytes, sha256 $(sha256sum cv.pdf | cut -d' ' -f1)"
+          head -c 8 cv.pdf; echo
+          echo "956b2179fb51d266cd101678c2d080ec7dbc4fc3ecb10386ed2ce7cc4ce586bb  cv.pdf" | sha256sum -c -
+          mv cv.pdf Alessandro_Giannoni_CV.pdf
+      - name: Commit the CV
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Alessandro_Giannoni_CV.pdf
+          git commit -m "Add the CV as a PDF"
+          git push
